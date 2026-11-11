@@ -1,0 +1,38 @@
+@if (user(); as usr) {
+  <div class="user-details-view-container">
+
+    <div class="id-info">
+      <span class="label">ID</span>
+      <span class="value">{{ usr.id }}</span>
+    </div>
+
+    <div class="actions-row">
+      <p-button
+        label="Edytuj"
+        icon="pi pi-pencil"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="modify()"
+      />
+      <p-button
+        label="Usuń"
+        icon="pi pi-trash"
+        severity="danger"
+        [outlined]="true"
+        (onClick)="delete()"
+      />
+    </div>
+
+    <p-card styleClass="user-card">
+      <h3>Dane użytkownika</h3>
+
+      <div class="details-grid">
+        <app-detail header="E-mail" [value]="usr.email" />
+      </div>
+    </p-card>
+
+  </div>
+}
+
+<p-toast position="bottom-right" />
+<p-confirmDialog />

@@ -1,0 +1,55 @@
+<app-breadcrumb
+  master="Użytkownicy"
+  parentName="Użytkownik"
+  name="Szczegóły"
+/>
+
+<p-tabs value="0">
+  <p-tablist>
+    <p-tab value="0">Dane</p-tab>
+    <p-tab value="1">Uprawnienia</p-tab>
+    <p-tab value="2">Historia zmian</p-tab>
+  </p-tablist>
+
+  <p-tabpanels>
+    <!-- Zakładka 0: Dane / Formularz edycji -->
+    <p-tabpanel value="0">
+      @if (!modify()) {
+        @if (user.asObservable() | async; as usrData) {
+          <app-user-details-view
+            [user]="usrData"
+            (modifyClicked)="modify.set(true)"
+          />
+        }
+      } @else {
+        @if (user.asObservable() | async; as usrData) {
+          <app-user-form
+            [userData]="usrData"
+            (formClosed)="onModifyClosed()"
+          />
+        }
+      }
+    </p-tabpanel>
+
+    <!-- Zakładka 1: Uprawnienia -->
+    <p-tabpanel value="1">
+      @if (user.asObservable() | async; as usrData) {
+        <app-user-permissions-form
+          [userId]="usrData.id"
+          [initialPermissions]="usrData.permissions"
+        />
+      }
+    </p-tabpanel>
+
+    <!-- Zakładka 2: Historia zmian -->
+    <p-tabpanel value="2">
+      <app-log-list
+        [entityType]="'user'"
+        [entity]="user.asObservable()"
+      />
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+
+<p-toast position="bottom-right" />
+<p-confirmDialog />
