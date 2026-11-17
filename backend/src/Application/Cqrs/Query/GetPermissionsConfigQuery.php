@@ -1,40 +1,23 @@
 <?php
 
-namespace App\Application\Cqrs\Query\Employee;
+namespace App\Application\Cqrs\Query;
 
- use App\Application\Cqrs\QueryParams\Employee\GetEmployeeListParams;
- use App\Application\Cqrs\QueryResult\CountedResult;
- use App\Domain\Repository\EmployeeRepositoryInterface;
- use App\Infrastructure\Doctrine\Filter\Filters;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Yaml\Yaml;
 
-class GetEmployeeList
+class GetPermissionsConfigQuery
 {
-     public function __construct(
-         private EmployeeRepositoryInterface $employeeRepository,
-     ) {
-     }
+    private array $config;
 
-     public function query(GetEmployeeListParams $params): CountedResult|array
-     {
-//         $userPermissions = $params->getUserPermissions();
+    public function __construct(
+        KernelInterface $kernel
+    ) {
+        $configPath = $kernel->getProjectDir() . '/config/permissions.yaml';
+        $this->config = file_exists($configPath) ? Yaml::parseFile($configPath) : [];
+    }
 
-         if ($params->isDisableCount()) {
-             return $this->employeeRepository->getList(
-                 $params->getFilters(),
-                 $params->getOffset(),
-                 $params->getPageSize(),
-             );
-         }
-
-         return new CountedResult(
-             $this->employeeRepository->count(
-                 $params->getFilters(),
-             ),
-             $this->employeeRepository->getList(
-                 $params->getFilters(),
-                 $params->getOffset(),
-                 $params->getPageSize(),
-             )
-         );
-     }
+    public function handle(): array
+    {
+        return $this->config;
+    }
 }
