@@ -96,22 +96,31 @@
       </div>
 
       <div class="topbar-right">
-<!--        <p-button-->
-<!--          [icon]="isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"-->
-<!--          [text]="true"-->
-<!--          severity="secondary"-->
-<!--          (onClick)="toggleDarkMode()"-->
-<!--          [pTooltip]="isDarkMode() ? 'Tryb jasny' : 'Tryb ciemny'"-->
-<!--          tooltipPosition="bottom"-->
-<!--        />-->
+        <div class="user-menu-wrapper" (click)="$event.stopPropagation()">
+          <button type="button" class="user-profile-btn" (click)="toggleUserMenu($event)">
+            <p-avatar icon="pi pi-user" shape="circle" styleClass="user-avatar" />
+            <span class="user-name">Użytkownik</span>
+            <i class="pi pi-chevron-down arrow-icon" [class.rotated]="userMenuOpen()"></i>
+          </button>
 
-        <div class="user-profile" (click)="userMenu.toggle($event)" style="cursor: pointer;">
-          <p-avatar icon="pi pi-user" shape="circle" styleClass="user-avatar" />
-          <span class="user-name">Użytkownik</span>
-          <i class="pi pi-angle-down" style="font-size: 0.8rem; margin-left: 0.25rem;"></i>
+          @if (userMenuOpen()) {
+            <div class="user-dropdown-menu animate-fade-in">
+              <button type="button" class="dropdown-item" (click)="goToProfile()">
+                <i class="pi pi-user"></i>
+                <span>Mój profil</span>
+              </button>
+              <button type="button" class="dropdown-item" (click)="userMenuOpen.set(false);">
+                <i class="pi pi-bell"></i>
+                <span>Powiadomienia</span>
+              </button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item text-red" (click)="onLogout()">
+                <i class="pi pi-power-off"></i>
+                <span>Wyloguj</span>
+              </button>
+            </div>
+          }
         </div>
-
-        <p-menu #userMenu [model]="userMenuItems" [popup]="true" />
       </div>
     </header>
 

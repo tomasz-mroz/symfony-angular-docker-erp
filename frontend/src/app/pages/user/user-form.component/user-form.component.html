@@ -1,1 +1,38 @@
-<p>user-form.component works!</p>
+<p-card styleClass="user-form-card">
+  <h3>Edycja danych użytkownika</h3>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <div class="field flex flex-col gap-2">
+      <label for="email" class="font-medium">Adres e-mail</label>
+      <input
+        pInputText
+        id="email"
+        formControlName="email"
+        placeholder="wprowadź email"
+        class="w-full"
+      />
+      @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        <small class="text-red-500">
+          Wprowadź poprawny adres e-mail.
+        </small>
+      }
+    </div>
+
+    <div class="actions flex justify-end gap-2 mt-4">
+      <p-button
+        label="Anuluj"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      <p-button
+        label="Zapisz"
+        icon="pi pi-check"
+        type="submit"
+        [loading]="loading()"
+      />
+    </div>
+  </form>
+</p-card>
+
+<p-toast position="bottom-right" />

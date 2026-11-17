@@ -9,23 +9,23 @@ import { User } from '../interface/user';
 export class UserService {
   private readonly http = inject(HttpClient);
 
-  // Pobranie pojedynczego użytkownika po ID (lub UUID)
   get(id: number | string): Observable<User> {
     return this.http.get<User>(`/api/users/${id}`);
   }
 
-  // Pobranie listy użytkowników (jeśli potrzebne w tabeli)
   getList(): Observable<User[]> {
     return this.http.get<User[]>('/api/users');
   }
 
-  // Usunięcie użytkownika
   delete(id: number | string): Observable<void> {
     return this.http.delete<void>(`/api/users/${id}`);
   }
 
-  // Aktualizacja uprawnień użytkownika (używane w zakładce uprawnień)
   updatePermissions(id: number | string, permissions: Record<string, string>): Observable<any> {
     return this.http.put(`/api/permissions/user/${id}`, { permissions });
+  }
+
+  update(id: number | string, data: Partial<User>): Observable<User> {
+    return this.http.put<User>(`/api/users/${id}`, data);
   }
 }

@@ -1,1 +1,34 @@
-<p>user-permissions-form.component works!</p>
+<p-card styleClass="permissions-card">
+  <h3>Zarządzanie uprawnieniami modułowymi</h3>
+
+  <div class="permissions-grid">
+    @for (moduleEntry of modulesConfig | keyvalue; track moduleEntry.key) {
+      <div class="permission-row flex items-center justify-between py-2 border-b">
+        <span class="font-medium">{{ moduleEntry.value }}</span>
+
+        <select
+          [value]="permissionsForm[moduleEntry.key] || 'none'"
+          (change)="onPermissionChange(moduleEntry.key, $any($event.target).value)"
+          class="p-2 border rounded bg-transparent"
+        >
+          @for (levelEntry of levelsConfig | keyvalue; track levelEntry.key) {
+            <option [value]="levelEntry.key">
+              {{ levelEntry.value }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+
+  <div class="mt-4 flex justify-end">
+    <p-button
+      label="Zapisz uprawnienia"
+      icon="pi pi-save"
+      [loading]="loading()"
+      (onClick)="save()"
+    />
+  </div>
+</p-card>
+
+<p-toast position="bottom-right" />

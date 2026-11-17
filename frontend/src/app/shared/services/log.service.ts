@@ -5,7 +5,7 @@ import { first, ReplaySubject } from 'rxjs';
 import { CountedAndPaginated } from '../interface/response/counted-and-paginated';
 import { Log } from '../interface/log';
 
-export type LogEntityType = 'employee';
+export type LogEntityType = 'employee' | 'user';
 
 @Injectable({ providedIn: 'root' })
 export class LogService {
@@ -13,15 +13,21 @@ export class LogService {
 
   private readonly logListSubject = new ReplaySubject<CountedAndPaginated<Log>>(1);
 
-  private readonly endpointMap: Record<LogEntityType, (uuid: string) => string> = {
+  private readonly endpointMap: Record<LogEntityType, (id: string | number) => string> = {
     employee: (uuid) => `/api/employee/${uuid}/log`,
+    user: (id) => `/api/users/${id}/log`, // Ścieżka do logów użytkownika
   };
 
   getLogListSubject(): ReplaySubject<CountedAndPaginated<Log>> {
     return this.logListSubject;
   }
 
-  loadLogList(entityType: LogEntityType, uuid: string, page: number, pageSize: number): void {
+  loadLogList(
+    entityType: LogEntityType,
+    id: string | number,
+    page: number,
+    pageSize: number,
+  ): void {
     const buildUrl = this.endpointMap[entityType];
     if (!buildUrl) {
       console.warn(`[LogService] Brak endpointu dla encji: ${entityType}`);
@@ -29,7 +35,7 @@ export class LogService {
       return;
     }
 
-    const url = `${buildUrl(uuid)}?page=${page + 1}&pageSize=${pageSize}`;
+    const url = `${buildUrl(id)}?page=${page + 1}&pageSize=${pageSize}`;
 
     this.http
       .get<CountedAndPaginated<Log>>(url)

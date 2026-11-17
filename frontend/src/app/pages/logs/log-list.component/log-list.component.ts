@@ -1,13 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  computed,
-  inject,
-  input,
-  signal,
-  Input,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, input, signal, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, ReplaySubject, takeUntil } from 'rxjs';
@@ -23,10 +14,11 @@ import { AuthService } from '../../../shared/services/auth.service';
 import { CountedAndPaginated } from '../../../shared/interface/response/counted-and-paginated';
 import { Log, LogDiff, SimpleDiff, ArrayDiff } from '../../../shared/interface/log';
 import { Employee } from '../../../shared/interface/employee';
-// import { UserPermissions } from '../../../shared/interface/user-permissions';
+import { User } from '../../../shared/interface/user';
 
 export interface LoggableEntity {
-  uuid: string;
+  uuid?: string;
+  id?: number | string;
   createdAt?: string;
 }
 
@@ -49,7 +41,6 @@ export class LogListComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
 
   readonly entityType = input.required<LogEntityType>();
-
   readonly entity = input.required<Observable<LoggableEntity>>();
 
   readonly logs = signal<Log[]>([]);
@@ -58,20 +49,10 @@ export class LogListComponent implements OnInit, OnDestroy {
   readonly pageSize = signal(10);
   readonly createdAt = signal<string | undefined>(undefined);
 
-  private readonly currentUuid = signal<string | null>(null);
+  private readonly currentIdentifier = signal<string | null>(null);
   private readonly destroyed$ = new ReplaySubject<boolean>(1);
 
   readonly isLimitedAccess = (_diff: LogDiff): boolean => false;
-  // private readonly userPermissions$ = this.auth.getUserPermissions();
-  // readonly permissions = signal<UserPermissions | null>(null);
-
-  // readonly canSeeIdImport = computed<boolean>(() => !!this.permissions()?.registration?.id_import);
-
-  constructor() {
-    // this.userPermissions$
-    //   .pipe(takeUntil(this.destroyed$))
-    //   .subscribe((p) => this.permissions.set(p));
-  }
 
   ngOnInit(): void {
     this.logService
@@ -85,7 +66,9 @@ export class LogListComponent implements OnInit, OnDestroy {
     this.entity()
       .pipe(takeUntil(this.destroyed$))
       .subscribe((entity) => {
-        this.currentUuid.set(entity.uuid);
+        const identifier = entity.uuid ?? (entity.id !== undefined ? String(entity.id) : null);
+
+        this.currentIdentifier.set(identifier);
         this.createdAt.set(entity.createdAt);
         this.loadLogs();
       });
@@ -103,10 +86,10 @@ export class LogListComponent implements OnInit, OnDestroy {
   }
 
   private loadLogs(): void {
-    const uuid = this.currentUuid();
-    if (!uuid) return;
+    const identifier = this.currentIdentifier();
+    if (!identifier) return;
 
-    this.logService.loadLogList(this.entityType(), uuid, this.pageIndex(), this.pageSize());
+    this.logService.loadLogList(this.entityType(), identifier, this.pageIndex(), this.pageSize());
   }
 
   readonly isArrayDiff = (diff: LogDiff): diff is ArrayDiff =>
@@ -117,11 +100,9 @@ export class LogListComponent implements OnInit, OnDestroy {
 
   readonly isIdDiff = (diff: LogDiff): boolean => diff.displayName === 'Identyfikator';
 
-  // readonly isLimitedAccess = (diff: LogDiff): boolean =>
-  //   this.isIdDiff(diff) && !this.canSeeIdImport();
-
-  // ─── UTIL ──────────────────────────────────────────────────────────────
   @Input() employee!: Observable<Employee>;
+  @Input() user!: Observable<User>;
+
   onImgError(event: Event): void {
     const target = event.target as HTMLImageElement;
     target.src = '/assets/avatar.png';

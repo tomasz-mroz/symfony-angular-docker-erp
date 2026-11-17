@@ -45,7 +45,7 @@
     <p-tabpanel value="2">
       <app-log-list
         [entityType]="'user'"
-        [entity]="user.asObservable()"
+        [entity]="$any(user.asObservable())"
       />
     </p-tabpanel>
   </p-tabpanels>

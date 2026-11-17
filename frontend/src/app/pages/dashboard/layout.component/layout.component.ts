@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, HostListener } from '@angular/core';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -6,7 +6,6 @@ import { ButtonModule } from 'primeng/button';
 import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
 import { TooltipModule } from 'primeng/tooltip';
-import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../shared/services/auth.service';
 
 interface NavItem {
@@ -43,6 +42,8 @@ interface AppModule {
 })
 export class LayoutComponent {
   private authService = inject(AuthService);
+  private router = inject(Router);
+  readonly userMenuOpen = signal(false);
 
   sidebarCollapsed = signal(false);
   isDarkMode = signal(false);
@@ -184,34 +185,6 @@ export class LayoutComponent {
     }
   }
 
-  userMenuItems: MenuItem[] = [
-    {
-      label: 'Mój profil',
-      icon: 'pi pi-user',
-      command: () => {
-        console.log('Mój profil');
-      },
-    },
-    {
-      label: 'Powiadomienia',
-      icon: 'pi pi-bell',
-      command: () => {
-        console.log('Powiadomienia');
-      },
-    },
-    {
-      separator: true,
-    },
-    {
-      label: 'Wyloguj',
-      icon: 'pi pi-power-off',
-      styleClass: 'text-red-500',
-      command: () => {
-        this.onLogout();
-      },
-    },
-  ];
-
   toggleSidebar(): void {
     this.sidebarCollapsed.update((val) => !val);
   }
@@ -222,5 +195,28 @@ export class LayoutComponent {
 
   onLogout(): void {
     this.authService.logout();
+  }
+
+  toggleUserMenu(event: Event): void {
+    event.stopPropagation();
+    this.userMenuOpen.update((val) => !val);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.user-menu-wrapper')) {
+      this.userMenuOpen.set(false);
+    }
+  }
+
+  goToProfile(): void {
+    const userId = this.authService.getCurrentUserId();
+    if (userId) {
+      this.router.navigate([`/system/uzytkownicy/szczegoly`, userId]);
+    } else {
+      console.error('Nie udało się pobrać ID użytkownika');
+    }
+    this.userMenuOpen.set(false);
   }
 }

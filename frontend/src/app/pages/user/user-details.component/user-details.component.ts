@@ -32,6 +32,7 @@ import { User } from '../../../shared/interface/user';
     UserDetailsViewComponent,
     UserPermissionsFormComponent,
     LogListComponent,
+    UserFormComponent,
   ],
   providers: [MessageService, ConfirmationService, DialogService],
   templateUrl: './user-details.component.html',

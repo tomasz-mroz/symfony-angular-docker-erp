@@ -6,6 +6,7 @@ import { LayoutComponent } from './pages/dashboard/layout.component/layout.compo
 import { EmployeeFormComponent } from './pages/employees/employee-form.component/employee-form.component';
 import { AllEmployeeListComponent } from './pages/employees/all-employee-list.component/all-employee-list.component';
 import { EmployeeDetailsComponent } from './pages/employees/employee-details.component/employee-details.component';
+import { UserDetailsComponent } from './pages/user/user-details.component/user-details.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -20,6 +21,8 @@ export const routes: Routes = [
       { path: 'pracownicy', component: AllEmployeeListComponent },
       { path: 'pracownicy/dodaj', component: EmployeeFormComponent },
       { path: 'pracownicy/szczegoly/:id', component: EmployeeDetailsComponent },
+
+      { path: 'system/uzytkownicy/szczegoly/:id', component: UserDetailsComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],

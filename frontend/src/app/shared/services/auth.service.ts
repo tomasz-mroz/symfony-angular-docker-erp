@@ -5,6 +5,7 @@ import { Observable, ReplaySubject, tap, take } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 
 export interface UserProfile {
+  id: number | string;
   email: string;
   roles: string[];
   permissions: Record<string, string>;
@@ -143,5 +144,17 @@ export class AuthService {
     });
 
     this.permissionSubject.next(calculated);
+  }
+
+  public getCurrentUserId(): number | string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.id || payload.sub || payload.userId || null;
+    } catch {
+      return null;
+    }
   }
 }
