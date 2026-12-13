@@ -1,0 +1,21 @@
+# config/packages/dictionary.yaml
+parameters:
+  app.dictionaries:
+    employee_status:
+      - key: new
+        name: Nowy
+        order: 10
+        color: '#3b82f6'
+      - key: active
+        name: Aktywny
+        order: 20
+        color: '#22c55e'
+    user_roles:
+      - key: ROLE_USER
+        name: Użytkownik
+        order: 10
+        secured: true
+      - key: ROLE_ADMIN
+        name: Admin
+        order: 20
+        secured: true
