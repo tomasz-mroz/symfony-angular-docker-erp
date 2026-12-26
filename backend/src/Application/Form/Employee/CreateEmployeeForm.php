@@ -3,6 +3,7 @@
 namespace App\Application\Form\Employee;
 
 use App\Application\Cqrs\Command\Employee\CreateEmployee;
+use App\Entity\Dictionary;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -24,7 +25,9 @@ class CreateEmployeeForm extends AbstractType
                 'constraints' => [new NotBlank()]
             ])
             ->add('role', TextType::class
-            );
+            )
+            ->add('status', Dictionary::class)
+        ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void

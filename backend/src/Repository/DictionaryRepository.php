@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Doctrine\Repository;
+namespace App\Repository;
 
-use App\Domain\Entity\Dictionary;
+use App\Entity\Dictionary;
 use App\Domain\Exception\EntityNotFoundException;
 use App\Domain\Repository\DictionaryRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Repository;
 
-use App\Domain\Entity\Dictionary;
+use App\Entity\Dictionary;
 use App\Domain\Exception\EntityNotFoundException;
 
 interface DictionaryRepositoryInterface

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Doctrine\Repository;
+namespace App\Repository;
 
 use App\Domain\Repository\LogRepositoryInterface;
 use App\Entity\Log;

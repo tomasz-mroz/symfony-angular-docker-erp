@@ -1,116 +1,180 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Entity;
 
-use App\Repository\EmployeeRepository;
-use DateTimeImmutable;
+use App\Infrastructure\Doctrine\Repository\DictionaryRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Ramsey\Uuid\Uuid;
+use JMS\Serializer\Annotation as Serializer;
 
-#[ORM\Entity(repositoryClass: EmployeeRepository::class)]
-#[ORM\Table(name: 'employee')]
-#[ORM\UniqueConstraint(name: 'UNIQ_EMPLOYEE_EMAIL', fields: ['email'])]
-class Employee
+#[ORM\Entity(repositoryClass: DictionaryRepository::class)]
+#[ORM\Table(name: 'dictionary')]
+#[ORM\UniqueConstraint(name: 'uniq_dictionary_type_key', columns: ['type', 'key'])]
+#[ORM\Index(name: 'idx_dictionary_type_deleted', columns: ['type', 'deleted'])]
+class Dictionary
 {
+
+    const EMPLOYEE_STATUS = 'employee_status';
+    const EMPLOYEE_STATUS_NEW = 'new';
+    const EMPLOYEE_STATUS_ACTIVE = 'active';
+    const EMPLOYEE_STATUS_NOT_ACTIVE = 'not_active';
+
+
     #[ORM\Id]
-    #[ORM\Column(type: "string", length: 36, unique: true)]
-    private string $uuid;
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Dictionary360', 'Min'])]
+    private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
-    private ?string $firstName = null;
+    #[ORM\Column(name: '`type`', type: 'string', length: 100)]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Dictionary360', 'Filter', 'OfwcaIdd360'])]
+    private string $type;
 
-    #[ORM\Column(length: 100)]
-    private ?string $lastName = null;
+    #[ORM\Column(name: '`key`', type: 'string', length: 100)]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Partner360', 'Dictionary360', 'Min', 'Filter', 'OfwcaIdd360'])]
+    private string $key;
 
-    #[ORM\Column(length: 180, unique: true)]
-    private ?string $email = null;
+    #[ORM\Column(type: 'string', length: 255)]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Partner360', 'Dictionary360', 'Min', 'Filter', 'OfwcaIdd360'])]
+    private string $name;
 
-    #[ORM\Column(length: 50)]
-    private ?string $role = null;
+    #[ORM\Column(type: 'string', length: 32, nullable: true)]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Dictionary360', 'Min', 'Filter', 'OfwcaIdd360'])]
+    private ?string $color = null;
 
-    #[ORM\Column(type: 'datetime_immutable')]
-    private DateTimeImmutable $createdAt;
+    #[ORM\Column(name: '`order`', type: 'integer', nullable: true)]
+    #[Serializer\Groups(['Default', 'Limited', 'Settlement', 'Dictionary360'])]
+    private ?int $order = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: true)]
-    private ?User $createdBy = null;
+    #[ORM\Column(type: 'string', length: 64, nullable: true)]
+    #[Serializer\Groups(['Default', 'Limited', 'Min'])]
+    private ?string $valueType = null;
 
-    public function __construct()
-    {
-        $this->uuid = Uuid::uuid4()->toString();
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    #[Serializer\Groups(['Default', 'Limited'])]
+    private bool $deleted = false;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    #[Serializer\Groups(['Default', 'Limited'])]
+    private bool $secured = false;
+
+    #[ORM\Column(type: 'string', length: 2000, nullable: true)]
+    #[Serializer\Groups(['Default', 'Limited', 'Filter'])]
+    private ?string $note = null;
+
+    public function __construct(
+        string $type,
+        string $key,
+        string $name,
+        ?int $order = null,
+        ?string $color = null,
+        ?string $valueType = null,
+        bool $secured = false,
+        ?string $note = null,
+    ) {
+        $this->type = $type;
+        $this->key = $key;
+        $this->name = $name;
+        $this->order = $order;
+        $this->color = $color;
+        $this->valueType = $valueType;
+        $this->secured = $secured;
+        $this->note = $note;
     }
 
-    public function getUuid(): string
+    public function getId(): ?int
     {
-        return $this->uuid;
+        return $this->id;
     }
 
-    public function setUuid(string $uuid): static
+    public function getType(): string
     {
-        $this->uuid = $uuid;
-        return $this;
+        return $this->type;
     }
 
-    public function getFirstName(): ?string
+    public function getKey(): string
     {
-        return $this->firstName;
+        return $this->key;
     }
 
-    public function setFirstName(string $firstName): static
+    public function getName(): string
     {
-        $this->firstName = $firstName;
-        return $this;
+        return $this->name;
     }
 
-    public function getLastName(): ?string
+    public function setName(string $name): void
     {
-        return $this->lastName;
+        $this->name = $name;
     }
 
-    public function setLastName(string $lastName): static
+    public function getColor(): ?string
     {
-        $this->lastName = $lastName;
-        return $this;
+        return $this->color;
     }
 
-    public function getEmail(): ?string
+    public function setColor(?string $color): void
     {
-        return $this->email;
+        $this->color = $color;
     }
 
-    public function setEmail(string $email): static
+    public function getOrder(): ?int
     {
-        $this->email = $email;
-        return $this;
+        return $this->order;
     }
 
-    public function getRole(): ?string
+    public function setOrder(?int $order): void
     {
-        return $this->role;
+        $this->order = $order;
     }
 
-    public function setRole(string $role): static
+    public function getValueType(): ?string
     {
-        $this->role = $role;
-        return $this;
+        return $this->valueType;
     }
 
-    public function getCreatedAt(): DateTimeImmutable
+    public function setValueType(?string $valueType): void
     {
-        return $this->createdAt;
+        $this->valueType = $valueType;
     }
 
-    public function setCreatedAt(DateTimeImmutable $createdAt): void
+    public function isDeleted(): bool
     {
-        $this->createdAt = $createdAt;
+        return $this->deleted;
     }
 
-    public function getCreatedBy(): ?User
+    public function setDeleted(bool $deleted): void
     {
-        return $this->createdBy;
+        $this->deleted = $deleted;
     }
 
-    public function setCreatedBy(?User $createdBy): void
+    public function markAsDeleted(): void
     {
-        $this->createdBy = $createdBy;
+        $this->deleted = true;
+    }
+
+    public function isSecured(): bool
+    {
+        return $this->secured;
+    }
+
+    public function setSecured(bool $secured): void
+    {
+        $this->secured = $secured;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
+
+    public function setNote(?string $note): void
+    {
+        $this->note = $note;
+    }
+
+    public function __toString(): string
+    {
+        return sprintf('Dictionary(id=%d, type=%s, key=%s, name=%s)', (int) $this->id, $this->type, $this->key, $this->name);
     }
 }

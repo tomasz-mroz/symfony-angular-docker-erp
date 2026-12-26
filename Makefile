@@ -1,4 +1,4 @@
-.PHONY: help build run stop down logs shell-php shell-node init diff migrate migrate-status migrate-rollback schema-validate db-shell db-tables create-user fixtures
+.PHONY: help build run stop down logs shell-php shell-node init diff migrate migrate-status migrate-rollback migrate-dry-run schema-validate dictionary-sync db-shell db-tables db-users create-user fixtures
 
 # Kolory do ładniejszego wyjścia w konsoli
 COLOR_RESET = \033[0m
@@ -62,6 +62,10 @@ migrate-dry-run: ## Pokazuje SQL migracji bez jej wykonania
 schema-validate: ## Sprawdza, czy encje są zgodne z bazą
 	@echo "$(COLOR_INFO)Walidacja schematu...$(COLOR_RESET)"
 	docker compose exec php php bin/console doctrine:schema:validate
+
+dictionary-sync: ## Synchronizuje słowniki z YAML do bazy
+	@echo "$(COLOR_INFO)Synchronizacja słowników (app:dictionary:sync)...$(COLOR_RESET)"
+	docker compose exec php php bin/console app:dictionary:sync
 
 # ============================================================
 # Baza danych

@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Application\Cqrs\Command\Dictionary;
 
-use App\Domain\Entity\Dictionary;
 use App\Domain\Repository\DictionaryRepositoryInterface;
+use App\Entity\Dictionary;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Yaml\Yaml;
 
 #[AsCommand(
     name: 'app:dictionary:sync',
-    description: 'Synchronizes dictionary entries from configuration into database',
+    description: 'Synchronizes dictionary entries from config/data/dictionary.yaml into database',
 )]
 final class SyncDictionaryCommand extends Command
 {
-    /**
-     * @param array<string, list<array<string, mixed>>> $dictionariesConfig
-     */
     public function __construct(
         private DictionaryRepositoryInterface $dictionaryRepository,
-        private array $dictionariesConfig,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {
         parent::__construct();
     }
@@ -31,9 +31,22 @@ final class SyncDictionaryCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        $filePath = $this->projectDir . '/config/data/dictionary.yaml';
+
+        if (!is_file($filePath)) {
+            $io->warning(sprintf('File not found: %s', $filePath));
+
+            return Command::SUCCESS;
+        }
+
+        $parsed = Yaml::parseFile($filePath) ?? [];
+        $dictionariesConfig = $parsed['parameters']['app.dictionaries']
+            ?? $parsed['dictionary']
+            ?? [];
+
         $processed = 0;
 
-        foreach ($this->dictionariesConfig as $type => $items) {
+        foreach ($dictionariesConfig as $type => $items) {
             if (!is_string($type) || !is_array($items)) {
                 continue;
             }

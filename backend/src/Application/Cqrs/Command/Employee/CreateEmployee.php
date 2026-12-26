@@ -3,6 +3,7 @@
 namespace App\Application\Cqrs\Command\Employee;
 
 use App\Application\Cqrs\UuidResource;
+use App\Entity\Dictionary;
 use App\Entity\User;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -15,6 +16,8 @@ class CreateEmployee implements UuidResource
     private ?string $firstName = null;
     private ?string $lastName = null;
     private ?string $role = null;
+    private ?Dictionary $status = null;
+
 
     public function __construct(
         ?UuidInterface $uuid = null,
@@ -71,5 +74,15 @@ class CreateEmployee implements UuidResource
     public function getCreatedBy(): ?User
     {
         return $this->createdBy;
+    }
+
+    public function getStatus(): ?Dictionary
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?Dictionary $status): void
+    {
+        $this->status = $status;
     }
 }

@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EmployeeRepository;
@@ -12,7 +15,7 @@ use Ramsey\Uuid\Uuid;
 class Employee
 {
     #[ORM\Id]
-    #[ORM\Column(type: "string", length: 36, unique: true)]
+    #[ORM\Column(type: 'string', length: 36, unique: true)]
     private string $uuid;
 
     #[ORM\Column(length: 100)]
@@ -30,6 +33,10 @@ class Employee
     #[ORM\Column(type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
+    #[ORM\ManyToOne(targetEntity: Dictionary::class)]
+    #[ORM\JoinColumn(name: 'status_id', referencedColumnName: 'id', nullable: true, onDelete: 'RESTRICT')]
+    private ?Dictionary $status = null;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: true)]
     private ?User $createdBy = null;
@@ -37,6 +44,7 @@ class Employee
     public function __construct()
     {
         $this->uuid = Uuid::uuid4()->toString();
+        $this->createdAt = new DateTimeImmutable();
     }
 
     public function getUuid(): string
@@ -47,6 +55,7 @@ class Employee
     public function setUuid(string $uuid): static
     {
         $this->uuid = $uuid;
+
         return $this;
     }
 
@@ -58,6 +67,7 @@ class Employee
     public function setFirstName(string $firstName): static
     {
         $this->firstName = $firstName;
+
         return $this;
     }
 
@@ -69,6 +79,7 @@ class Employee
     public function setLastName(string $lastName): static
     {
         $this->lastName = $lastName;
+
         return $this;
     }
 
@@ -80,6 +91,7 @@ class Employee
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
         return $this;
     }
 
@@ -91,6 +103,7 @@ class Employee
     public function setRole(string $role): static
     {
         $this->role = $role;
+
         return $this;
     }
 
@@ -112,5 +125,15 @@ class Employee
     public function setCreatedBy(?User $createdBy): void
     {
         $this->createdBy = $createdBy;
+    }
+
+    public function getStatus(): ?Dictionary
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?Dictionary $status): void
+    {
+        $this->status = $status;
     }
 }
